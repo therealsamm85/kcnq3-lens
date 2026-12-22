@@ -52,10 +52,10 @@ jobs:
       - name: Run the test suite
         run: |
           mkdir -p "$RUNNER_TEMP/logs"
-          ls tests/test_*.py | grep -v test_end_to_end | xargs -P 3 -I{} bash -c '
-            log="$RUNNER_TEMP/logs/$(basename {}).log"
-            KCNQ3_LENS_DATA=$(mktemp -d) MPLBACKEND=Agg python {} > "$log" 2>&1 && echo "ok   {}" ||
-              { echo "FAIL {}"; grep -E "✗|Error" "$log" | head -20; tail -5 "$log"; touch "$RUNNER_TEMP/failed"; }'
+          ls tests/test_*.py | grep -v test_end_to_end | xargs -P 3 -n 1 bash -c '
+            log="$RUNNER_TEMP/logs/$(basename "$1").log"
+            KCNQ3_LENS_DATA=$(mktemp -d) MPLBACKEND=Agg python "$1" > "$log" 2>&1 && echo "ok   $1" ||
+              { echo "FAIL $1"; grep -E "✗|Error" "$log" | head -20; tail -5 "$log"; touch "$RUNNER_TEMP/failed"; }' _
           test ! -e "$RUNNER_TEMP/failed"
 
       - name: Build with PyInstaller
