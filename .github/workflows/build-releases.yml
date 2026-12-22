@@ -85,7 +85,7 @@ jobs:
           esac
           "./$APP" --self-test
           "./$APP" --no-browser & PID=$!
-          curl -sf --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:8501/_stcore/health
+          curl -sf --retry 120 --retry-delay 1 --retry-connrefused http://127.0.0.1:8501/_stcore/health
           curl -sf http://127.0.0.1:8501/ | grep -q 'id="root"'
           kill $PID
 

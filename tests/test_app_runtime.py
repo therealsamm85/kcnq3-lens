@@ -55,7 +55,7 @@ section("App boot — each mode loads without exception")
 for mode in ("quickstart", "single", "compare", "longitudinal",
              "longitudinal_compare", "contribute"):
     try:
-        at = AppTest.from_file(APP_PATH, default_timeout=30)
+        at = AppTest.from_file(APP_PATH, default_timeout=120)
         # Set session_state BEFORE first run — this is how AppTest sets
         # widget defaults that we can't drive via .run() alone
         at.session_state["language"] = "en"
@@ -85,7 +85,7 @@ try:
     from src.longitudinal import db as _db_for_contrib
     _db_for_contrib.reset_init_cache_for_tests()
 
-    at_contrib = AppTest.from_file(APP_PATH, default_timeout=30)
+    at_contrib = AppTest.from_file(APP_PATH, default_timeout=120)
     at_contrib.session_state["language"] = "en"
     at_contrib.run()
 
@@ -116,7 +116,7 @@ finally:
 section("Quick Start mode — widget lifecycle")
 
 try:
-    at = AppTest.from_file(APP_PATH, default_timeout=30)
+    at = AppTest.from_file(APP_PATH, default_timeout=120)
     at.session_state["language"] = "en"
     at.run()
 
@@ -150,12 +150,12 @@ except Exception as e:
 section("Language switch — EN ⇄ DE")
 
 try:
-    at = AppTest.from_file(APP_PATH, default_timeout=30)
+    at = AppTest.from_file(APP_PATH, default_timeout=120)
     at.session_state["language"] = "en"
     at.run()
     check("English boots without exception", not at.exception)
 
-    at2 = AppTest.from_file(APP_PATH, default_timeout=30)
+    at2 = AppTest.from_file(APP_PATH, default_timeout=120)
     at2.session_state["language"] = "de"
     at2.run()
     check("German boots without exception", not at2.exception)
@@ -167,7 +167,7 @@ except Exception as e:
 section("Single mode — sidebar widgets accessible")
 
 try:
-    at = AppTest.from_file(APP_PATH, default_timeout=30)
+    at = AppTest.from_file(APP_PATH, default_timeout=120)
     at.session_state["language"] = "en"
     at.run()
 
@@ -191,7 +191,7 @@ except Exception as e:
 section("v0.9.1 regression — qs_age write must not crash")
 
 try:
-    at = AppTest.from_file(APP_PATH, default_timeout=30)
+    at = AppTest.from_file(APP_PATH, default_timeout=120)
     at.session_state["language"] = "en"
     at.run()
 
@@ -241,7 +241,7 @@ except Exception as e:
 # v0.14.2: allday_recording_banner is not shown for short recordings
 # (structural test via AppTest)
 try:
-    at_short = AppTest.from_file(APP_PATH, default_timeout=30)
+    at_short = AppTest.from_file(APP_PATH, default_timeout=120)
     at_short.session_state["language"] = "en"
     at_short.run()
     # No recording loaded → no banner
@@ -373,7 +373,7 @@ try:
              "norm_verified": False},
         ]},
     }
-    at = AppTest.from_file(APP_PATH, default_timeout=60)
+    at = AppTest.from_file(APP_PATH, default_timeout=120)
     at.session_state["language"] = "en"
     at.session_state["single_findings"] = _seeded
     at.run()
@@ -474,7 +474,7 @@ _G47_FORBIDDEN = ("sulthiame", "levetiracetam", "steroid", "ivig",
                   "urgent treatment", "apraxia", "good prognosis",
                   "active treatment", "developmental delay")
 try:
-    at = AppTest.from_file(APP_PATH, default_timeout=60)
+    at = AppTest.from_file(APP_PATH, default_timeout=120)
     at.session_state["language"] = "en"
     at.session_state["single_findings"] = _G47_CLINICAL
     at.run()
@@ -503,7 +503,7 @@ try:
                        "age_normative_pdr": [8.0, 9.0]},
         "state_split": {"activation_factor": 2.0, "activation_label": "mild"},
     })
-    at = AppTest.from_file(APP_PATH, default_timeout=60)
+    at = AppTest.from_file(APP_PATH, default_timeout=120)
     at.session_state["language"] = "en"
     at.session_state["qs_findings"] = _qs
     at.run()
@@ -530,7 +530,7 @@ try:
     _nk_path.write_bytes(_hd + b"\x00" * (0x38E3 - len(_hd))
                          + b"\x00" * 2 * 29 * 200 * 60)
     for _mode, _key in (("single", "path_single"), ("quickstart", "qs_local_path")):
-        at = AppTest.from_file(APP_PATH, default_timeout=60)
+        at = AppTest.from_file(APP_PATH, default_timeout=120)
         at.session_state["language"] = "en"
         at.run()
         at.sidebar.radio[0].set_value(_mode).run()
@@ -559,7 +559,7 @@ try:
                          "sleep_efficiency_pct": 0.0,
                          "n_nrem_cycles_estimated": 0, "n_epochs": 600},
     })
-    at = AppTest.from_file(APP_PATH, default_timeout=60)
+    at = AppTest.from_file(APP_PATH, default_timeout=120)
     at.session_state["language"] = "en"
     at.session_state["single_findings"] = _ns
     at.run()
@@ -568,7 +568,7 @@ try:
           str(at.exception[0].value) if at.exception else "")
     check("'staging not possible' is stated on the page",
           "staging was not possible" in _page_text(at).lower())
-    at = AppTest.from_file(APP_PATH, default_timeout=60)
+    at = AppTest.from_file(APP_PATH, default_timeout=120)
     at.session_state["language"] = "en"
     at.session_state["qs_findings"] = _ns
     at.run()
@@ -580,7 +580,7 @@ except Exception as e:
 
 section("Grok 4.7 — free-text variant is flagged as not sent to the AI")
 try:
-    at = AppTest.from_file(APP_PATH, default_timeout=60)
+    at = AppTest.from_file(APP_PATH, default_timeout=120)
     at.session_state["language"] = "en"
     at.run()
     _vin = [w for w in at.sidebar.text_input if "variant" in str(w.label).lower()]

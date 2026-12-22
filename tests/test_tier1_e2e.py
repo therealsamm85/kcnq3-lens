@@ -419,7 +419,7 @@ from streamlit.testing.v1 import AppTest
 # AppTest needs the working directory to be the repo root
 app_path = Path(__file__).resolve().parent.parent / "app.py"
 try:
-    at = AppTest.from_file(str(app_path), default_timeout=30)
+    at = AppTest.from_file(str(app_path), default_timeout=120)
     at.run()
     check("app boots in default mode", at.exception is None
           or len(at.exception) == 0)

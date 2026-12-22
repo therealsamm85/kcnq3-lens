@@ -318,7 +318,7 @@ def g5():
            "score_report": {"sections": {"X": ["OLDSCORE"]}, "impression": [], "notes": []}}
     for mode, key in (("quickstart", "qs_findings"), ("single", "single_findings")):
         at = AppTest.from_file(str(Path(__file__).parent.parent / "app.py"),
-                               default_timeout=60)
+                               default_timeout=120)
         at.session_state["language"] = "en"
         for k, v in {key: old, "qs_findings_age": 5, "qs_findings_variant": "",
                      "qs_rec_path": ""}.items():

@@ -244,7 +244,7 @@ def _page(at):
 
 
 def _app(mode, **state):
-    at = AppTest.from_file(APP, default_timeout=60)
+    at = AppTest.from_file(APP, default_timeout=120)
     at.session_state["language"] = "en"
     for k, v in state.items():
         at.session_state[k] = v

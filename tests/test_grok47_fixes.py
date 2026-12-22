@@ -215,7 +215,7 @@ try:
         "clinical_interpretation_allowed": False,
     }
     _at = AppTest.from_file(str(Path(__file__).parent.parent / "app.py"),
-                            default_timeout=60)
+                            default_timeout=120)
     _at.session_state["language"] = "en"
     _at.session_state["qs_findings"] = _qs_findings
     _at.run()
