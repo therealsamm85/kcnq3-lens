@@ -110,10 +110,10 @@ KCNQ3-Lens is designed for **multi-hour overnight EEG recordings** of children w
 
 | Platform | Download |
 |---|---|
-| **macOS (Apple Silicon)** | [Latest release → KCNQ3-Lens-macos-apple-silicon.zip](https://github.com/therealsamm85/kcnq3-lens/releases/latest) |
-| **macOS (Intel)** | [Latest release → KCNQ3-Lens-macos-intel.zip](https://github.com/therealsamm85/kcnq3-lens/releases/latest) |
-| **Windows** | [Latest release → KCNQ3-Lens-windows.zip](https://github.com/therealsamm85/kcnq3-lens/releases/latest) |
-| **Linux** | [Latest release → KCNQ3-Lens-linux.zip](https://github.com/therealsamm85/kcnq3-lens/releases/latest) |
+| **macOS 14 or newer (Apple Silicon)** | [Latest release → KCNQ3-Lens-macos-apple-silicon.zip](https://github.com/therealsamm85/kcnq3-lens/releases/latest) |
+| **macOS 14 or newer (Intel)** | [Latest release → KCNQ3-Lens-macos-intel.zip](https://github.com/therealsamm85/kcnq3-lens/releases/latest) |
+| **Windows (64-bit)** | [Latest release → KCNQ3-Lens-windows.zip](https://github.com/therealsamm85/kcnq3-lens/releases/latest) |
+| **Linux (64-bit x86)** | [Latest release → KCNQ3-Lens-linux.zip](https://github.com/therealsamm85/kcnq3-lens/releases/latest) |
 
 Unzip it, then open `KCNQ3-Lens` (Mac), `KCNQ3-Lens.exe` (Windows), or run `./KCNQ3-Lens/KCNQ3-Lens` in a terminal (Linux). The app opens in your browser. The first start can take up to a minute.
 
