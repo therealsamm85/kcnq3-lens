@@ -457,8 +457,8 @@ def plot_metric_timeline(
         values = [p[1] for p in points]
 
         import matplotlib.dates as mdates
-        ax.plot_date(
-            [mdates.date2num(d) for d in dates],
+        ax.plot(
+            dates,
             values,
             "-o" if connect else "o",
             color="#2E4A6B",

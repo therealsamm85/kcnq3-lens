@@ -106,7 +106,7 @@ KCNQ3-Lens is designed for **multi-hour overnight EEG recordings** of children w
 
 ## Download a ready-to-run installer
 
-**No Python needed.** Pre-built installers for Mac and Windows are published with each GitHub Release:
+**No Python needed.** Pre-built packages for Mac, Windows and Linux are published with each GitHub Release:
 
 | Platform | Download |
 |---|---|
@@ -115,7 +115,16 @@ KCNQ3-Lens is designed for **multi-hour overnight EEG recordings** of children w
 | **Windows** | [Latest release → KCNQ3-Lens-windows.zip](https://github.com/therealsamm85/kcnq3-lens/releases/latest) |
 | **Linux** | [Latest release → KCNQ3-Lens-linux.zip](https://github.com/therealsamm85/kcnq3-lens/releases/latest) |
 
-Unzip → double-click `KCNQ3-Lens` (Mac/Linux) or `KCNQ3-Lens.exe` (Windows). Your browser opens automatically.
+Unzip it, then open `KCNQ3-Lens` (Mac), `KCNQ3-Lens.exe` (Windows), or run `./KCNQ3-Lens/KCNQ3-Lens` in a terminal (Linux). The app opens in your browser. The first start can take up to a minute.
+
+**Your computer will warn you the first time**, because the packages are not signed with a paid developer certificate:
+
+- **Mac:** open the app once and dismiss the warning. Then go to System Settings → Privacy & Security, scroll down, and choose **Open Anyway**.
+- **Windows:** choose **More info**, then **Run anyway**.
+
+Only do this for a file you downloaded from this page.
+
+**To stop the app:** close the browser tab. It ends by itself about 10 minutes later. On Windows and Linux you can also close its text window.
 
 > 💡 First-time users can click **🎬 Use sample data** in the app to try it on a public pediatric EEG (CHB-MIT, PhysioNet) without uploading their own recording.
 

@@ -1,45 +1,44 @@
 name: Build standalone installers
 
-# Runs on every git tag push of the form v* (e.g. v0.10.1, v1.0.0).
-# Builds Mac .app, Windows .exe, and Linux AppImage in parallel.
-# Uploads the artifacts as a GitHub Release.
+# A tag v* (e.g. v1.0.0) builds, tests and publishes all four packages.
+# A manual run from the Actions tab only builds and tests; it publishes nothing.
 
 on:
   push:
     tags:
       - "v*"
-  workflow_dispatch: {}  # also allow manual trigger from the Actions tab
+  workflow_dispatch: {}
 
 permissions:
-  contents: write  # needed to create a Release
+  contents: read
 
 jobs:
   build:
-    name: Build on ${{ matrix.os }}
+    name: Build ${{ matrix.label }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-13         # Intel Mac (broader compatibility)
+          - os: macos-15-intel
             label: macos-intel
-            ext: ""
-          - os: macos-14         # Apple Silicon
+          - os: macos-15
             label: macos-apple-silicon
-            ext: ""
           - os: windows-latest
             label: windows
-            ext: ".exe"
-          - os: ubuntu-latest
+          - os: ubuntu-22.04      # oldest image, so it also runs on older Linux
             label: linux
-            ext: ""
 
     steps:
-      - name: Check out code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
@@ -47,49 +46,50 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pyinstaller
+          pip install -r requirements.txt pyinstaller
 
-      - name: Run tests (fast smoke)
+      - name: Run the test suite
         run: |
-          python -m tests.test_edge_cases || true
-          python -m tests.test_app_runtime || true
+          mkdir -p "$RUNNER_TEMP/logs"
+          ls tests/test_*.py | grep -v test_end_to_end | xargs -P 3 -I{} bash -c '
+            log="$RUNNER_TEMP/logs/$(basename {}).log"
+            KCNQ3_LENS_DATA=$(mktemp -d) MPLBACKEND=Agg python {} > "$log" 2>&1 && echo "ok   {}" ||
+              { echo "FAIL {}"; grep -E "✗|Error" "$log" | head -20; tail -5 "$log"; touch "$RUNNER_TEMP/failed"; }'
+          test ! -e "$RUNNER_TEMP/failed"
 
       - name: Build with PyInstaller
-        run: |
-          pyinstaller kcnq3_lens.spec --clean --noconfirm
-
-      - name: Verify build output exists (macOS)
-        if: startsWith(matrix.os, 'macos')
-        run: |
-          ls -la dist/
-          test -d "dist/KCNQ3-Lens.app" && echo "✅ .app bundle built"
-
-      - name: Verify build output exists (Windows)
-        if: startsWith(matrix.os, 'windows')
-        run: |
-          dir dist
-          if (Test-Path "dist\KCNQ3-Lens\KCNQ3-Lens.exe") { Write-Host "✅ .exe built" }
-
-      - name: Verify build output exists (Linux)
-        if: startsWith(matrix.os, 'ubuntu')
-        run: |
-          ls -la dist/
-          test -d "dist/KCNQ3-Lens" && echo "✅ Linux dist built"
+        run: pyinstaller kcnq3_lens.spec --clean --noconfirm
 
       - name: Create zip archive
-        shell: bash
         run: |
           cd dist
-          if [ "${{ matrix.label }}" = "windows" ]; then
-            7z a "../KCNQ3-Lens-${{ matrix.label }}.zip" "KCNQ3-Lens/"
-          elif [[ "${{ matrix.label }}" == macos* ]]; then
-            zip -r "../KCNQ3-Lens-${{ matrix.label }}.zip" "KCNQ3-Lens.app"
-          else
-            zip -r "../KCNQ3-Lens-${{ matrix.label }}.zip" "KCNQ3-Lens"
-          fi
+          ZIP="../KCNQ3-Lens-${{ matrix.label }}.zip"
+          case "${{ matrix.label }}" in
+            windows) 7z a "$ZIP" KCNQ3-Lens > /dev/null ;;
+            macos-*) ditto -c -k --keepParent KCNQ3-Lens.app "$ZIP" ;;  # keeps links and signature
+            linux)   zip -qry "$ZIP" KCNQ3-Lens ;;
+          esac
+          ls -lh "$ZIP"
+
+      # Tests what a user downloads: unzipped elsewhere, in a folder with a space.
+      - name: Test the finished package
+        run: |
+          ZIP="$PWD/KCNQ3-Lens-${{ matrix.label }}.zip"
+          mkdir "$RUNNER_TEMP/un zip" && cd "$RUNNER_TEMP/un zip"
+          case "${{ matrix.label }}" in
+            windows) 7z x "$ZIP" > /dev/null; APP=KCNQ3-Lens/KCNQ3-Lens.exe ;;
+            macos-*) ditto -x -k "$ZIP" .; codesign --verify --deep --strict KCNQ3-Lens.app
+                     APP=KCNQ3-Lens.app/Contents/MacOS/KCNQ3-Lens ;;
+            linux)   unzip -q "$ZIP"; APP=KCNQ3-Lens/KCNQ3-Lens ;;
+          esac
+          "./$APP" --self-test
+          "./$APP" --no-browser & PID=$!
+          curl -sf --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:8501/_stcore/health
+          curl -sf http://127.0.0.1:8501/ | grep -q 'id="root"'
+          kill $PID
 
       - name: Upload artifact
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@v4
         with:
           name: KCNQ3-Lens-${{ matrix.label }}
@@ -101,19 +101,14 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
     steps:
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           path: artifacts
 
-      - name: List downloaded artifacts
-        run: ls -la artifacts/
-
-      - name: Create or update GitHub Release
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
           files: artifacts/**/*.zip
           generate_release_notes: true
-          draft: false
-          prerelease: false
